@@ -9,18 +9,20 @@ const adultFeatures=["Scheduling & rostering","Digital care plans","Medication m
 
 const C={
   uk:{name:"United Kingdom",code:"UK",flag:ukFlag,
-    adults:["Home care","Enablement","Complex care","Disability services","Live-in care","Local authority","Care homes"],
-    kids:["Residential children’s homes","Supported accommodation (16+)","Fostering & adoption","Local authority children’s services","Independent providers","Multi-home groups"],
-    inspect:"Ofsted inspection preparation",
+    adults:["Home care","Reablement","Complex care","Supported living & disability","Live-in care","Local authorities","Care homes"],
+    kids:["Children’s homes","Supported accommodation (16+)","Fostering & adoption","Local authorities","Independent providers","Multi-home groups"],
+    inspect:"Ofsted inspections",
     adultFeatures:["Care planning","Scheduling & rostering","Digital care plans","eMAR & medication","HR toolkit","Invoicing & payroll","Compliance & audits","Carer mobile app & family portal","CQC assessment module"]},
   ie:{name:"Ireland",code:"IE",flag:ieFlag,
+    platformLabel:"Home care", // top-nav label for the single care dropdown (see the nav terminology sheet)
     adults:["Home support","Complex care","Disability services","Live-in care","HSE-funded services","Care homes"],
     kids:["Children’s residential centres","Foster care","Aftercare","Independent providers","Multi-home groups"],
     inspect:"HIQA inspection preparation",
     noKidsProducts:1, // no children's products sold in Ireland
     noKidsSolutions:1},
   au:{name:"Australia",code:"AU",flag:auFlag,
-    adults:["Home care & Support at Home","CHSP providers","NDIS & disability services","Complex care","Aged care","Community services","Care homes"],
+    platformLabel:"Aged care & disability",
+    adults:["Home care & Support at Home","CHSP providers","Disability & NDIS","Complex care","Aged care","Community services","Care homes"],
     kids:["Residential out-of-home care","Foster & kinship care","Leaving care","Independent providers","Multi-home groups"],
     inspect:"Audit & accreditation preparation",
     noKidsProducts:1, // no children's products sold in Australia
@@ -61,20 +63,23 @@ const adultModules=[
   {t:"Recruit",d:"Find and onboard new staff with ease",i:"recruit",mod:1,big:1},
   {t:"Learn",d:"Help your team learn wherever they are",i:"learn",mod:1,big:1},
   {t:"Insights",d:"Turn your data into better care",i:"insights",mod:1,big:1}];
-// Platform product list (UK Care for adults; Ireland and Australia Our care platform): OneTouch CMS, the three modules, then Tri.x below a stronger line
+// Platform product list (UK Adult care; Ireland Home care, Australia Aged care & disability): OneTouch CMS, the three modules, then Tri.x below a stronger line
 const platform=[{...adultCore[0],main:1,d:"A single digital care ecosystem to manage every single operational need"},...adultModules,{...adultCore[1],main:1,line:"strong"}];
 const companySize=["Start-ups","Small providers","Medium providers","Enterprise"]; // Solutions › By company size (all audiences, all countries)
-const kidNeeds=c=>["Records & daily logs","Care & placement planning",c.inspect,"Procedures & practice guidance","Legislation updates","Staff & rota"];
-const adultNeeds=["Care planning & delivery","Rostering & scheduling","Recruitment","Training","Governance & compliance","Business insights"];
+const kidNeeds=c=>["Records & daily logs","Care & placement plans",c.inspect,"Policies & procedures","Legislation updates","Staff rotas"];
+const adultNeeds=["Care planning","Rostering & scheduling","Recruitment","Training","Compliance & quality","Business insights"];
 
-// Platform list, then Who we work with and How we help (UK Care for adults; Ireland and Australia Our care platform)
+// Platform list, then Who we work with and How we help (UK Adult care; Ireland Home care, Australia Aged care & disability)
 const platformCols=c=>[
   plist("Platform",platform),
   col("Who we work with",c.adults,"hb"),
   col("How we help",adultNeeds,"hb")];
 
+// A dropdown label can be text or a function of the country
+const lbl=(m,c)=>typeof m.label==="function"?m.label(c):m.label;
+
 const M=[
-  // Who we help: no longer shown in any country (UK removed it; Ireland and Australia now use Our care platform). Kept in case it comes back.
+  // Who we help: no longer shown in any country (UK removed it; Ireland and Australia now use one care dropdown). Kept in case it comes back.
   {id:"solutions",label:"Who we help",show:()=>false,cls:c=>c.noKidsSolutions?"c4":"tb",cols:c=>c.noKidsSolutions?[
     col("By company size",companySize),
     col("By need",adultNeeds),
@@ -88,14 +93,14 @@ const M=[
         col("By company size",companySize),
         col("By need",kidNeeds(c)),
         col("By sector",c.kids)]}])]},
-  // Ireland and Australia: one "Our care platform" dropdown in place of Who we help and What we offer, laid out like UK Care for adults
-  {id:"platform",label:"Our care platform",show:c=>c.noKidsProducts,cls:"g10",cols:c=>platformCols(c)},
-  // UK (trial, Dec 2026): "What we offer" split into two dropdowns, Care for adults and Care for children.
+  // Ireland and Australia: one care dropdown ("Home care" in Ireland, "Aged care & disability" in Australia) in place of Who we help and What we offer, laid out like UK Adult care
+  {id:"platform",label:c=>c.platformLabel,show:c=>c.noKidsProducts,cls:"g10",cols:c=>platformCols(c)},
+  // UK (trial, Dec 2026): "What we offer" split into two dropdowns, Adult care and Children’s care.
   // Both use "g10": all 12 grid columns; the product list takes 6, Who we work with and How we help 3 each
   // Platform: OneTouch CMS, the three modules (faint lines between), then a stronger line and Tri.x; then Who we work with and How we help
-  {id:"adults",label:"Care for adults",show:c=>!c.noKidsProducts,cls:"g10",cols:c=>platformCols(c)},
-  {id:"children",label:"Care for children",show:c=>!c.noKidsProducts,cls:"g10",cols:c=>[
-    // Products: Lief, then a stronger line and Tri.x; then Who we work with and How we help, as in Care for adults
+  {id:"adults",label:"Adult care",show:c=>!c.noKidsProducts,cls:"g10",cols:c=>platformCols(c)},
+  {id:"children",label:"Children’s care",show:c=>!c.noKidsProducts,cls:"g10",cols:c=>[
+    // Products: Lief, then a stronger line and Tri.x; then Who we work with and How we help, as in Adult care
     plist("Products",[{t:"Lief",d:"Children’s care records",i:"lief",main:1},{t:"Tri.x",d:"Online procedures and guidance",i:"trix",main:1,line:"strong"}]),
     col("Who we work with",c.kids,"hb"),
     col("How we help",kidNeeds(c),"hb")]},
@@ -127,7 +132,7 @@ function render(){
   // Menus for this country: an entry with show(c) appears only where it returns true
   const MM=M.filter(m=>!m.show||m.show(c));
   if(open&&!MM.some(m=>m.id===open))open=null;
-  $("menu").innerHTML=MM.map(m=>`<button id="mb-${m.id}" data-m="${m.id}" aria-expanded="${open===m.id}" aria-controls="p-${m.id}">${m.label}${chev}</button>`).join("")+`<a href="#">Pricing</a>`;
+  $("menu").innerHTML=MM.map(m=>`<button id="mb-${m.id}" data-m="${m.id}" aria-expanded="${open===m.id}" aria-controls="p-${m.id}">${lbl(m,c)}${chev}</button>`).join("")+`<a href="#">Pricing</a>`;
   $("panels").innerHTML=MM.map(m=>`<div class="panel${open===m.id?" on":""}${noAnim?" na":""}" id="p-${m.id}"><div class="inner ${typeof m.cls==="function"?m.cls(c):m.cls}">${m.cols(c).join("")}</div></div>`).join("");
   $("ccbtn").innerHTML=`${c.flag}<span class="code">${c.code}</span>${chev}`;
   $("ccbtn").setAttribute("aria-expanded",ccOpen);
@@ -135,7 +140,7 @@ function render(){
   $("cclist").innerHTML=Object.entries(C).map(([k,v])=>`<button role="menuitem" data-c="${k}" aria-current="${k===cc}">${v.flag}<span>${v.name}</span><svg class="tick" viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`).join("");
   $("burger").setAttribute("aria-expanded",mobOpen);
   $("mob").className="mob"+(mobOpen?" on":"");
-  $("mob").innerHTML=MM.map(m=>`<div><button data-m="${m.id}" aria-expanded="${open===m.id}">${m.label}${chev}</button>${open===m.id?`<div class="inner">${m.cols(c).join("")}</div>`:""}</div>`).join("")+`<div><a href="#">Pricing</a></div>`;
+  $("mob").innerHTML=MM.map(m=>`<div><button data-m="${m.id}" aria-expanded="${open===m.id}">${lbl(m,c)}${chev}</button>${open===m.id?`<div class="inner">${m.cols(c).join("")}</div>`:""}</div>`).join("")+`<div><a href="#">Pricing</a></div>`;
   $("shade").className="shade"+(open&&!mobOpen?" on":"");
   // Footer: hide links not offered in the selected country (data-hide="ie au")
   document.querySelectorAll("[data-hide]").forEach(el=>{el.hidden=el.dataset.hide.split(" ").includes(cc)});

@@ -15,7 +15,7 @@ A prototype of the OneTouch website's main navigation and footer only (no page c
 ## Where the content lives (`script.js`)
 
 - **`C`**: country-specific items for UK, Ireland and Australia (name, flag, adults/children sectors, inspection wording).
-- **`M`**: the dropdowns. UK: Care for adults, Care for children, Who we are, Resources. Ireland and Australia: Our care platform (same layout as UK Care for adults), Who we are, Resources. Who we help is kept in the code but hidden everywhere (an entry's `show(c)` decides which countries get it). Columns are built with `col(heading, items)`; product lists with `plist(heading, items)`.
+- **`M`**: the dropdowns. UK: Adult care, Children’s care, Who we are, Resources. Ireland: Home care; Australia: Aged care & disability (one dropdown, same layout as UK Adult care; label from `platformLabel` in `C`), Who we are, Resources. Who we help is kept in the code but hidden everywhere (an entry's `show(c)` decides which countries get it). Columns are built with `col(heading, items)`; product lists with `plist(heading, items)`.
 
 **Top bar** (a thin strip above the main bar, right-aligned): "Already a OneTouch customer? **Sign in**", **Support** (links to the Support center), then the country selector last. Support and Sign in are underlined. Below 420px the "Already a OneTouch customer?" prompt is hidden. It stays at every screen size. Right of the main bar: **Talk to us** (primary CTA) and, below 1240px, the burger. The menu is centred on the page when there is room.
 
@@ -27,3 +27,5 @@ A prototype of the OneTouch website's main navigation and footer only (no page c
 - Straight edges, no rounded corners
 - Clean and pared back
 - OneTouch purple `#5a3fe0`
+
+Labels follow the "OneTouch nav terminology keyword evidence" sheet (Dec 2026).
